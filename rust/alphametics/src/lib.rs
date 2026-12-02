@@ -62,6 +62,13 @@ fn try_each_value_of_result_for_letters(
 ) -> Option<HashMap<char, u8>> {
     let letter_to_test = Some(*remaining_letters_to_test.first().unwrap());
     for i in 0..10 as u8 {
+        if result.values().any(|&e| e == i) {
+            println!(
+                "skipping {:?} = {i} because it's already in the result",
+                letter_to_test
+            );
+            continue;
+        }
         result.insert(letter_to_test.unwrap(), i);
         println!("testing {:?} with {:?} = {i}", result, letter_to_test);
 
