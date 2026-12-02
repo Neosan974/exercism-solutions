@@ -3,7 +3,7 @@ use std::collections::HashMap;
 fn try_calculation(calculation: &str, calculation_result: &str, result: HashMap<char, u8>) -> bool {
     let mut calculation_converted = calculation.to_string();
     let mut calculation_result_converted = calculation_result.to_string();
-    for (letter, number) in result {
+    for (letter, number) in result.clone() {
         calculation_converted = calculation_converted
             .replace(letter, &number.to_string())
             .to_string();
@@ -18,10 +18,12 @@ fn try_calculation(calculation: &str, calculation_result: &str, result: HashMap<
         return false;
     }
     let calculation_converted_calculated = calculation_items.fold(0, |acc, value| acc + value);
-    /* println!(
-        "{calculation} == {calculation_result} -> {calculation_converted} == {calculation_result_converted} -> {calculation_converted_calculated} -> {}",
-        calculation_converted_calculated.to_string() == calculation_result_converted
-    ); */
+    if calculation_converted_calculated.to_string() == calculation_result_converted {
+        println!(
+            "{calculation} == {calculation_result} -> {calculation_converted} == {calculation_result_converted} -> {calculation_converted_calculated} -> {}",
+            calculation_converted_calculated.to_string() == calculation_result_converted
+        );
+    }
     return calculation_converted_calculated.to_string() == calculation_result_converted;
 }
 
@@ -47,24 +49,48 @@ pub fn solve(input: &str) -> Option<HashMap<char, u8>> {
         words, result,
     );
 
-    for &letter in letters.as_slice() {
-        for j in 0..10 as u8 {
-            result.insert(letter, j);
-            for &l in letters.iter().filter(|&&e| e != letter) {
-                for i in 0..10 as u8 {
-                    result.insert(l, i);
-                    let try_calculation =
-                        try_calculation(calculation, calculation_result, result.clone());
-                    if try_calculation {
-                        println!("{calculation} = {calculation_result} -> {try_calculation}");
-                        return Some(result);
-                    }
-                }
+    let keys: Vec<char> = result.keys().map(|&e| e).collect();
+    let result =
+        try_each_value_of_result_for_letters(&mut result, calculation, calculation_result, keys);
+
+    println!("Found {:?}", result);
+
+    return result;
+}
+
+fn try_each_value_of_result_for_letters(
+    result: &mut HashMap<char, u8>,
+    calculation: &str,
+    calculation_result: &str,
+    remaining_letters_to_test: Vec<char>,
+) -> Option<HashMap<char, u8>> {
+    let letter_to_test = Some(*remaining_letters_to_test.first().unwrap());
+    for i in 0..10 as u8 {
+        result.insert(letter_to_test.unwrap(), i);
+        println!("testing {:?} with {:?} = {i}", result, letter_to_test);
+        let try_calculation = try_calculation(calculation, calculation_result, result.clone());
+        if try_calculation {
+            println!("{calculation} = {calculation_result} -> {try_calculation}");
+            return Some(result.clone());
+        } else {
+            let remaining_letters_to_test: Vec<char> = remaining_letters_to_test
+                .iter()
+                .filter(|&&e| e != letter_to_test.unwrap())
+                .map(|&e| e)
+                .collect();
+            if remaining_letters_to_test.is_empty() {
+                continue;
+            }
+            let res = try_each_value_of_result_for_letters(
+                result,
+                calculation,
+                calculation_result,
+                remaining_letters_to_test,
+            );
+            if res.is_some() {
+                return res;
             }
         }
     }
-
-    println!("Tried everything, found none");
-
-    return None;
+    None
 }
