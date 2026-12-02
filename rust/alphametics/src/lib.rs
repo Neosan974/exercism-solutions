@@ -1,5 +1,9 @@
 use std::collections::HashMap;
 
+fn has_no_leading_zero(word: &str) -> bool {
+    !(word.len() > 1 && word.starts_with('0'))
+}
+
 fn try_calculation(calculation: &str, calculation_result: &str, result: HashMap<char, u8>) -> bool {
     let mut calculation_converted = calculation.to_string();
     let mut calculation_result_converted = calculation_result.to_string();
@@ -11,12 +15,18 @@ fn try_calculation(calculation: &str, calculation_result: &str, result: HashMap<
             .replace(letter, &number.to_string())
             .to_string();
     }
-    let calculation_items = calculation_converted
-        .split(" + ")
-        .map(|s| s.parse::<u64>().unwrap());
-    if calculation_items.clone().any(|e| e == 0) {
+    let calculation_items = calculation_converted.split(" + ");
+
+    // Here for these two checks, valid means no leading zero for word longer than one character
+    let any_addend_is_invalid = calculation_items.clone().any(|e| !has_no_leading_zero(e));
+    let calculation_result_is_invalid = !has_no_leading_zero(calculation_result_converted.as_str());
+
+    if any_addend_is_invalid || calculation_result_is_invalid {
         return false;
     }
+
+    let calculation_items = calculation_items.map(|s| s.parse::<u64>().unwrap());
+
     let calculation_converted_calculated = calculation_items.fold(0, |acc, value| acc + value);
     if calculation_converted_calculated.to_string() == calculation_result_converted {
         println!(
