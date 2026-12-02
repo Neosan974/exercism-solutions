@@ -30,7 +30,7 @@ fn try_calculation(calculation: &str, calculation_result: &str, result: HashMap<
 pub fn solve(input: &str) -> Option<HashMap<char, u8>> {
     let mut result = HashMap::new();
     let (calculation, calculation_result) = input.split_once(" == ")?;
-    let words: Vec<&str> = calculation.split(" + ").collect();
+    // let words: Vec<&str> = calculation.split(" + ").collect();
     let letters = input
         .replace(&[' ', '+', '='], "")
         .chars()
@@ -40,18 +40,14 @@ pub fn solve(input: &str) -> Option<HashMap<char, u8>> {
             }
             acc
         });
-    for letter in letters.clone() {
-        result.insert(letter, 0);
-    }
 
-    println!(
+    /* println!(
         "input: {input}; calculation: {calculation}; calcutation_result: {calculation_result}; words: {:?}, result: {:?}",
         words, result,
-    );
+    ); */
 
-    let keys: Vec<char> = result.keys().map(|&e| e).collect();
     let result =
-        try_each_value_of_result_for_letters(&mut result, calculation, calculation_result, keys);
+        try_each_value_of_result_for_letters(&mut result, calculation, calculation_result, letters);
 
     println!("Found {:?}", result);
 
@@ -92,5 +88,6 @@ fn try_each_value_of_result_for_letters(
             }
         }
     }
+    result.remove(&letter_to_test.unwrap());
     None
 }
