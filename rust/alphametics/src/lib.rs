@@ -68,19 +68,19 @@ fn try_each_value_of_result_for_letters(
     for i in 0..10 as u8 {
         result.insert(letter_to_test.unwrap(), i);
         println!("testing {:?} with {:?} = {i}", result, letter_to_test);
-        let try_calculation = try_calculation(calculation, calculation_result, result.clone());
-        if try_calculation {
-            println!("{calculation} = {calculation_result} -> {try_calculation}");
-            return Some(result.clone());
-        } else {
-            let remaining_letters_to_test: Vec<char> = remaining_letters_to_test
-                .iter()
-                .filter(|&&e| e != letter_to_test.unwrap())
-                .map(|&e| e)
-                .collect();
-            if remaining_letters_to_test.is_empty() {
-                continue;
+
+        let remaining_letters_to_test: Vec<char> = remaining_letters_to_test
+            .iter()
+            .filter(|&&e| e != letter_to_test.unwrap())
+            .map(|&e| e)
+            .collect();
+        if remaining_letters_to_test.is_empty() {
+            let try_calculation = try_calculation(calculation, calculation_result, result.clone());
+            if try_calculation {
+                println!("{calculation} = {calculation_result} -> {try_calculation}");
+                return Some(result.clone());
             }
+        } else {
             let res = try_each_value_of_result_for_letters(
                 result,
                 calculation,
