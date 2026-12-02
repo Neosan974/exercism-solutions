@@ -1,5 +1,70 @@
 use std::collections::HashMap;
 
+fn try_calculation(calculation: &str, calculation_result: &str, result: HashMap<char, u8>) -> bool {
+    let mut calculation_converted = calculation.to_string();
+    let mut calculation_result_converted = calculation_result.to_string();
+    for (letter, number) in result {
+        calculation_converted = calculation_converted
+            .replace(letter, &number.to_string())
+            .to_string();
+        calculation_result_converted = calculation_result_converted
+            .replace(letter, &number.to_string())
+            .to_string();
+    }
+    let calculation_items = calculation_converted
+        .split(" + ")
+        .map(|s| s.parse::<u64>().unwrap());
+    if calculation_items.clone().any(|e| e == 0) {
+        return false;
+    }
+    let calculation_converted_calculated = calculation_items.fold(0, |acc, value| acc + value);
+    /* println!(
+        "{calculation} == {calculation_result} -> {calculation_converted} == {calculation_result_converted} -> {calculation_converted_calculated} -> {}",
+        calculation_converted_calculated.to_string() == calculation_result_converted
+    ); */
+    return calculation_converted_calculated.to_string() == calculation_result_converted;
+}
+
 pub fn solve(input: &str) -> Option<HashMap<char, u8>> {
-    todo!("Solve the alphametic {input:?}")
+    let mut result = HashMap::new();
+    let (calculation, calculation_result) = input.split_once(" == ")?;
+    let words: Vec<&str> = calculation.split(" + ").collect();
+    let letters = input
+        .replace(&[' ', '+', '='], "")
+        .chars()
+        .fold(vec![], |mut acc, value| {
+            if !acc.contains(&value) {
+                acc.push(value);
+            }
+            acc
+        });
+    for letter in letters.clone() {
+        result.insert(letter, 0);
+    }
+
+    println!(
+        "input: {input}; calculation: {calculation}; calcutation_result: {calculation_result}; words: {:?}, result: {:?}",
+        words, result,
+    );
+
+    for &letter in letters.as_slice() {
+        for j in 0..10 as u8 {
+            result.insert(letter, j);
+            for &l in letters.iter().filter(|&&e| e != letter) {
+                for i in 0..10 as u8 {
+                    result.insert(l, i);
+                    let try_calculation =
+                        try_calculation(calculation, calculation_result, result.clone());
+                    if try_calculation {
+                        println!("{calculation} = {calculation_result} -> {try_calculation}");
+                        return Some(result);
+                    }
+                }
+            }
+        }
+    }
+
+    println!("Tried everything, found none");
+
+    return None;
 }
